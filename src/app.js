@@ -40,6 +40,49 @@ const VIEWS = [
 const VIEW_TITLE = { beranda: "Beranda", transaksi: "Transaksi", rekening: "Rekening", tabungan: "Tabungan & Rencana", bisnis: "Bisnis" };
 const MONTH_VIEWS = new Set(["beranda", "transaksi", "bisnis"]);
 
+/* ================= Tampilan: kartu & kategori ================= */
+// Tema kartu rekening (gradasi). Disimpan di dokumen rekening sebagai `warna`.
+const CARD_THEMES = [
+  ["laut", "Biru laut"], ["zamrud", "Zamrud"], ["jeruk", "Jeruk"], ["anggur", "Anggur"],
+  ["mawar", "Mawar"], ["malam", "Malam"], ["daun", "Daun"], ["emas", "Emas"],
+];
+const P = (d) => d; // penanda path ikon
+const ICONS = {
+  makan: P('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21v-8h-3V9c0-3 1.3-5 3-6z"/>'),
+  transport: P('<rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6 11l2-5h8l2 5M7 17v2M17 17v2"/><circle cx="7.5" cy="14" r=".6"/><circle cx="16.5" cy="14" r=".6"/>'),
+  belanja: P('<path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
+  tagihan: P('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
+  hiburan: P('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>'),
+  kesehatan: P('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/>'),
+  pendidikan: P('<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c1.5 1.5 3 2 5 2s3.5-.5 5-2v-4.5M21 9v5"/>'),
+  keluarga: P('<circle cx="9" cy="8" r="3"/><path d="M3 20c.8-3.5 3.2-5 6-5s5.2 1.5 6 5"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.2c2.6 0 4.3 1.6 5 4.8"/>'),
+  admin: P('<path d="M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20.5h18"/>'),
+  lainnya: P('<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>'),
+  gaji: P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>'),
+  sampingan: P('<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18M10 9l-2 1.5 2 1.5M14 9l2 1.5-2 1.5"/>'),
+  bonus: P('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9C10 5 6.5 5 6.5 7S10 9 12 9c2 0 5.5 0 5.5-2S14 5 12 9z"/>'),
+  masukLain: P('<path d="M12 4v14M6 12l6 6 6-6M5 21h14"/>'),
+  toko: P('<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9.5 20v-6h5v6"/>'),
+  kirim: P('<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>'),
+  iklan: P('<path d="M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  transfer: P('<path d="M5 8h13l-3.5-3.5M19 16H6l3.5 3.5"/>'),
+  tabung: P('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'),
+  tag: P('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.3"/>'),
+  keluar: P('<path d="M7 17 17 7M9 7h8v8"/>'),
+  masuk: P('<path d="M17 7 7 17M15 17H7V9"/>'),
+  plus: P('<path d="M12 5v14M5 12h14"/>'),
+};
+// [ikon, warna] per kategori; warna = indeks palet kategori --c1…--c9.
+const CAT_STYLE = {
+  makan: ["makan", 1], transport: ["transport", 2], belanja: ["belanja", 3], tagihan: ["tagihan", 4],
+  hiburan: ["hiburan", 5], kesehatan: ["kesehatan", 6], pendidikan: ["pendidikan", 7], keluarga: ["keluarga", 8],
+  admin: ["admin", 9], lainnya: ["lainnya", 9],
+  gaji: ["gaji", 8], sampingan: ["sampingan", 2], bonus: ["bonus", 5], lainnya_in: ["masukLain", 8],
+  b_jual: ["toko", 8], b_jasa: ["sampingan", 2], b_lain_in: ["masukLain", 8], b_stok: ["belanja", 3], b_ops: ["tagihan", 4],
+  b_kirim: ["kirim", 2], b_iklan: ["iklan", 5], b_gaji: ["keluarga", 7], b_sewa: ["toko", 6], b_lain: ["lainnya", 9],
+};
+const hashStr = (s) => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+
 /* ================= Utilitas ================= */
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
@@ -261,12 +304,18 @@ export function startApp({ data, scanner, env }) {
     const m = S.month;
     const M = { masuk: 0, masukBiz: 0, keluar: 0, keluarBiz: 0, setor: 0, tarik: 0, byCat: {}, byDay: {}, n: 0 };
     const potMonth = {}, akunMonth = {}, bizMonths = {}; // bizMonths[id][YYYY-MM] = {masuk, keluar, byCat}
+    // Bulan sebelumnya, untuk wawasan. Bila bulan ini masih berjalan, bandingkan sampai tanggal yang sama.
+    const pm = shiftMonth(m, -1), curM = todayStr().slice(0, 7), cutDay = m === curM ? +todayStr().slice(8, 10) : 31;
+    const PM = { byCat: {}, keluar: 0, cutDay, month: pm };
+    let biggest = null;
     let unassigned = 0;
     const add = (t, id, v) => { const a = akunMap[id]; if (a && countsFor(t, a)) bal[id] += v; };
     const am = (id, k, v) => { if (!id) return; (akunMonth[id] = akunMonth[id] || { masuk: 0, keluar: 0 })[k] += v; };
     for (const t of S.tx) {
       const amt = +t.jumlah || 0, inMonth = t.bulan === m;
       if ((t.tipe === "masuk" || t.tipe === "keluar") && !akunMap[t.akun]) unassigned++;
+      if (t.tipe === "keluar" && !t.bisnis && t.bulan === pm && +String(t.tanggal).slice(8, 10) <= cutDay) { PM.byCat[t.kategori] = (PM.byCat[t.kategori] || 0) + amt; PM.keluar += amt; }
+      if (t.tipe === "keluar" && !t.bisnis && inMonth && (!biggest || amt > +biggest.jumlah)) biggest = t;
       if (t.bisnis) {
         const bm = ((bizMonths[t.bisnis] = bizMonths[t.bisnis] || {})[t.bulan] = bizMonths[t.bisnis][t.bulan] || { masuk: 0, keluar: 0, byCat: {} });
         if (t.tipe === "masuk") bm.masuk += amt;
@@ -313,7 +362,7 @@ export function startApp({ data, scanner, env }) {
     const totalAkun = S.akun.reduce((s, a) => s + bal[a.id], 0);
     const totalTab = S.tab.reduce((s, p) => s + pot[p.id], 0);
     const linkedPlan = {}; S.ren.forEach((r) => { if (r.tabungan) linkedPlan[r.tabungan] = r; });
-    return { akunMap, tabMap, renMap, bizMap, bal, pot, M, potMonth, akunMonth, bizMonths, unassigned, aktifAkun, aktifTab, aktifBiz, totalAkun, totalTab, linkedPlan };
+    return { akunMap, tabMap, renMap, bizMap, bal, pot, M, PM, biggest, potMonth, akunMonth, bizMonths, unassigned, aktifAkun, aktifTab, aktifBiz, totalAkun, totalTab, linkedPlan };
   }
   function planInfo(r) {
     const p = D.tabMap[r.tabungan];
@@ -364,6 +413,94 @@ export function startApp({ data, scanner, env }) {
   /* ================= Komponen kecil ================= */
   const badge = (a) => `<span class="badge j-${esc(a ? a.jenis : "lain")}" aria-hidden="true">${esc(initials(a ? a.nama : "?"))}</span>`;
   const bar = (pct, cls = "") => `<div class="track"><div class="fill ${cls}" style="width:${(Math.min(1, Math.max(0, pct)) * 100).toFixed(1)}%"></div></div>`;
+  const themeOf = (a) => {
+    if (a && CARD_THEMES.some(([k]) => k === a.warna)) return a.warna;
+    if (a && a.jenis === "tunai") return "emas";
+    return CARD_THEMES[hashStr(a ? a.nama : "") % CARD_THEMES.length][0];
+  };
+  const catStyle = (k) => {
+    if (CAT_STYLE[k]) return CAT_STYLE[k];
+    return ["tag", (hashStr(k) % 8) + 1]; // kategori buatan sendiri
+  };
+  const cico = (iconKey, color, cls = "") => `<span class="cico ${cls}" style="--cc:var(--c${color})" aria-hidden="true">${icon(ICONS[iconKey] || ICONS.tag)}</span>`;
+  function txIcon(t) {
+    if (t.tipe === "transfer") return cico("transfer", 9);
+    if (t.tipe === "setor" || t.tipe === "tarik") return cico("tabung", 7);
+    const [ic, c] = catStyle(t.kategori);
+    return cico(ic, c);
+  }
+  /** Kartu rekening bergaya kartu ATM. */
+  function bankCard(a, big = false) {
+    const mm = D.akunMonth[a.id] || { masuk: 0, keluar: 0 }, b = D.bal[a.id];
+    return `<button class="bcard t-${themeOf(a)}${big ? " big" : ""}" data-act="akun-tx" data-id="${esc(a.id)}" aria-label="${esc(a.nama)}, saldo ${fmtSigned(b)}. Lihat riwayat">
+      <span class="bc-top"><span class="bc-name">${esc(a.nama)}</span><span class="bc-type">${JENIS_NAME[a.jenis] || "Lainnya"}</span></span>
+      <span class="bc-chip" aria-hidden="true"></span>
+      <span class="bc-bal num">${fmtSigned(b)}</span>
+      <span class="bc-flow num"><span>↓ ${fmtS(mm.masuk)}</span><span>↑ ${fmtS(mm.keluar)}</span><span class="bc-m">bulan ini</span></span>
+    </button>`;
+  }
+  /** Cincin progres (0..1). */
+  function ring(pct, cls = "", size = 64) {
+    const r = 26, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, pct || 0));
+    return `<svg class="ring ${cls}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="${r}"/><circle class="ring-fg" cx="32" cy="32" r="${r}" stroke-dasharray="${(v * c).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" class="ring-t">${Math.round(v * 100)}%</text></svg>`;
+  }
+  /** Donat pengeluaran pribadi per kategori. */
+  function donut() {
+    const entries = Object.entries(D.M.byCat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((s, [, v]) => s + v, 0);
+    if (!total) return emptyBox("Belum ada pengeluaran.", `Pengeluaran pribadi ${monthName(S.month)} akan tampil di sini per kategori.`);
+    const top = entries.slice(0, 5), rest = entries.slice(5).reduce((s, [, v]) => s + v, 0);
+    const parts = top.map(([k, v]) => ({ k, n: catName(k), v, c: catStyle(k)[1] }));
+    if (rest) parts.push({ k: "_rest", n: "Lainnya", v: rest, c: 9 });
+    const r = 40, C = 2 * Math.PI * r, gap = parts.length > 1 ? 1.2 : 0;
+    let off = 0, segs = "";
+    for (const p of parts) {
+      const len = (p.v / total) * C;
+      segs += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--c${p.c})" stroke-width="14" stroke-dasharray="${Math.max(0.5, len - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"><title>${esc(p.n)}: ${fmt(p.v)}</title></circle>`;
+      off += len;
+    }
+    const legend = parts.map((p) => `<li><i style="background:var(--c${p.c})"></i><span class="lg-n">${esc(p.n)}</span><span class="num lg-v">${fmtS(p.v)}</span><span class="num lg-p">${p.v / total < 0.01 ? "<1" : Math.round((p.v / total) * 100)}%</span></li>`).join("");
+    return `<div class="donut-wrap"><div class="donut"><svg viewBox="0 0 100 100" role="img" aria-label="Pengeluaran per kategori">${segs}</svg><div class="donut-c"><span class="label">Total</span><b class="num">${fmtS(total)}</b></div></div><ul class="legend-list">${legend}</ul></div>`;
+  }
+  /** Wawasan singkat dari data bulan ini. */
+  function insights() {
+    const out = [], M = D.M, PMx = D.PM, today = todayStr(), cur = today.slice(0, 7);
+    const prevName = MONTHS[+PMx.month.slice(5) - 1];
+    // Perubahan kategori terbesar dibanding bulan lalu (sampai tanggal yang sama).
+    let best = null;
+    for (const [k, v] of Object.entries(M.byCat)) {
+      const pv = PMx.byCat[k] || 0;
+      if (pv >= 50000 && v - pv > 0) { const pct = (v - pv) / pv; if (pct >= 0.15 && (!best || v - pv > best.d)) best = { k, v, pv, pct, d: v - pv }; }
+    }
+    if (best) out.push(["up", `<b>${esc(catName(best.k))}</b> naik ${Math.round(best.pct * 100)}% dibanding ${prevName}${S.month === cur ? " di tanggal yang sama" : ""} (${fmtS(best.pv)} → ${fmtS(best.v)}).`]);
+    else if (PMx.keluar >= 100000 && M.keluar - M.keluarBiz < PMx.keluar * 0.9) {
+      const own = M.keluar - M.keluarBiz;
+      out.push(["down", `Pengeluaran pribadi <b>${Math.round((1 - own / PMx.keluar) * 100)}% lebih hemat</b> dibanding ${prevName}${S.month === cur ? " di tanggal yang sama" : ""}.`]);
+    }
+    // Sisa anggaran per hari.
+    const bt = budgetTotal();
+    if (bt && S.month === cur) {
+      let spent = 0; for (const [k] of CATS.keluar) spent += M.byCat[k] || 0;
+      const left = bt - spent, daysLeft = daysIn(cur) - +today.slice(8, 10) + 1;
+      out.push(left >= 0
+        ? ["budget", `Sisa anggaran <b>${fmt(left)}</b> untuk ${daysLeft} hari lagi, sekitar <b>${fmt(left / daysLeft)}</b> per hari.`]
+        : ["warn", `Anggaran bulan ini sudah terlewati <b>${fmt(-left)}</b>.`]);
+    }
+    // Tabungan / pengeluaran terbesar.
+    if (M.masuk > 0 && M.setor - M.tarik > 0) out.push(["save", `Kamu menyisihkan <b>${Math.round(((M.setor - M.tarik) / M.masuk) * 100)}%</b> pemasukan ke tabungan bulan ini.`]);
+    else if (D.biggest) { const t = D.biggest, dt = new Date(t.tanggal + "T00:00:00"); out.push(["big", `Pengeluaran terbesar: <b>${esc(t.catatan || catName(t.kategori))}</b> ${fmt(t.jumlah)} pada ${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0, 3)}.`]); }
+    if (!out.length) return "";
+    const ic = { up: ["keluar", 6], down: ["masuk", 8], budget: ["tagihan", 4], warn: ["kesehatan", 6], save: ["tabung", 7], big: ["belanja", 3] };
+    return `<ul class="insights">${out.slice(0, 3).map(([k, t]) => `<li>${cico(ic[k][0], ic[k][1], "sm")}<span>${t}</span></li>`).join("")}</ul>`;
+  }
+  const quickActions = () => `<nav class="quick-acts" aria-label="Aksi cepat">
+      <button data-act="add-tx" data-tipe="keluar">${cico("keluar", 6)}<span>Keluar</span></button>
+      <button data-act="add-tx" data-tipe="masuk">${cico("masuk", 8)}<span>Masuk</span></button>
+      <button data-act="add-tx" data-tipe="transfer" ${D.aktifAkun.length < 2 ? "disabled" : ""}>${cico("transfer", 2)}<span>Transfer</span></button>
+      <button data-act="add-tx" data-tipe="tabungan" data-arah="setor">${cico("tabung", 7)}<span>Tabung</span></button>
+      ${scanner ? `<button data-act="scan">${cico("tagihan", 4).replace(ICONS.tagihan, SCAN_ICON)}<span>Scan</span></button>` : ""}
+    </nav>`;
+  const greeting = () => { const h = new Date().getHours(); return h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam"; };
   const emptyBox = (title, text, btn) => `<div class="empty"><strong>${title}</strong>${text}${btn ? `<div class="empty-act">${btn}</div>` : ""}</div>`;
 
   function txRow(t) {
@@ -387,10 +524,10 @@ export function startApp({ data, scanner, env }) {
     if (t.tipe === "transfer" && +t.biaya) chips.push(`<span class="chip-s">biaya ${fmt(t.biaya)}</span>`);
     if (t.catatan) sub.push(esc(t.catatan));
     if (S.confirmId === t.id) {
-      return `<div class="row confirm"><div class="what"><div class="cat">Hapus transaksi ini?</div><div class="note">${esc(title)} · ${fmt(amt)} — saldo terkait ikut dikembalikan.</div></div><div class="confirm-actions"><button class="btn danger" data-act="tx-del" data-id="${esc(t.id)}">Hapus</button><button class="btn" data-act="tx-nodel">Batal</button></div></div>`;
+      return `<div class="row confirm">${txIcon(t)}<div class="what"><div class="cat">Hapus transaksi ini?</div><div class="note">${esc(title)} · ${fmt(amt)} — saldo terkait ikut dikembalikan.</div></div><div class="confirm-actions"><button class="btn danger" data-act="tx-del" data-id="${esc(t.id)}">Hapus</button><button class="btn" data-act="tx-nodel">Batal</button></div></div>`;
     }
     return `<div class="row" data-act="tx-edit" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Ubah ${esc(title)}">
-      <div class="what"><div class="cat">${esc(title)}</div><div class="meta">${chips.join("")}${sub.length ? `<span class="note">${sub.join(" · ")}</span>` : ""}</div></div>
+      ${txIcon(t)}<div class="what"><div class="cat">${esc(title)}</div><div class="meta">${chips.join("")}${sub.length ? `<span class="note">${sub.join(" · ")}</span>` : ""}</div></div>
       <span class="amt num ${amtCls}">${sign}${fmt(amt)}</span>
       <button class="icon-btn" title="Hapus" aria-label="Hapus transaksi" data-act="tx-ask" data-id="${esc(t.id)}">✕</button></div>`;
   }
@@ -415,8 +552,9 @@ export function startApp({ data, scanner, env }) {
     const M = D.M, net = M.masuk - M.keluar, total = D.totalAkun + D.totalTab;
     let h = "";
     // Ringkasan uang
-    h += `<section class="hero">
+    h += `<section class="hero home">
       <div class="hero-total">
+        <span class="hello">${greeting()}</span>
         <span class="label">Total uangmu</span>
         <span class="hero-num num${total < 0 ? " neg" : ""}">${fmtSigned(total)}</span>
         <div class="hero-split">
@@ -424,53 +562,54 @@ export function startApp({ data, scanner, env }) {
           <button class="split" data-act="nav" data-view="tabungan"><span>Di tabungan</span><b class="num">${fmtSigned(D.totalTab)}</b></button>
         </div>
       </div>
-      <div class="hero-month">
-        <div class="stat"><span class="label">Pemasukan</span><b class="num pos">${fmt(M.masuk)}</b><small>${M.masukBiz ? `${fmtS(M.masukBiz)} dari bisnis` : "bulan ini"}</small></div>
-        <div class="stat"><span class="label">Pengeluaran</span><b class="num neg">${fmt(M.keluar)}</b><small>${M.keluarBiz ? `${fmtS(M.keluarBiz)} untuk bisnis` : "bulan ini"}</small></div>
-        <div class="stat"><span class="label">Selisih</span><b class="num ${net < 0 ? "neg" : ""}">${fmtSigned(net)}</b><small>${M.masuk ? (net >= 0 ? `${Math.round((net / M.masuk) * 100)}% dari pemasukan tersisa` : "pengeluaran lebih besar") : "pemasukan − pengeluaran"}</small></div>
-        <div class="stat"><span class="label">Disisihkan</span><b class="num sav">${fmtSigned(M.setor - M.tarik)}</b><small>masuk ke tabungan</small></div>
+      <div class="hero-flow">
+        <div><span>Masuk</span><b class="num">+${fmtS(M.masuk)}</b></div>
+        <div><span>Keluar</span><b class="num">−${fmtS(M.keluar)}</b></div>
+        <div><span>Selisih</span><b class="num">${fmtS(net)}</b></div>
       </div>
     </section>`;
 
     if (!D.aktifAkun.length) {
       h += `<section class="card onboard"><h2>Mulai dengan menambahkan rekening</h2><p class="muted">Tambahkan semua tempat uangmu disimpan: rekening bank, e-wallet, dan uang tunai. Isi saldonya saat ini, lalu setiap transaksi otomatis menambah atau mengurangi saldo rekening yang dipilih.</p>
       <div class="preset-row">${["BCA", "BRI", "Mandiri", "BNI", "GoPay", "DANA", "Dompet"].map((n) => `<button class="chip" data-act="akun-new" data-preset="${n}">+ ${n}</button>`).join("")}</div></section>`;
+    } else {
+      // Kartu rekening yang bisa digeser
+      h += `<section class="cards-sec"><div class="sec-h"><h2>Rekening</h2><button class="btn ghost small" data-act="nav" data-view="rekening">Lihat semua</button></div>
+        <div class="card-strip">${D.aktifAkun.map((a) => bankCard(a)).join("")}<button class="bcard add" data-act="akun-new">${icon(ICONS.plus)}<span>Tambah rekening</span></button></div></section>`;
     }
+    h += quickActions();
     if (D.unassigned && D.aktifAkun.length) {
       h += `<section class="banner warn-b"><p><strong>${D.unassigned} transaksi lama belum terhubung ke rekening.</strong> Hubungkan supaya terlihat di riwayat rekening. Saldo rekening tidak berubah karena transaksi itu terjadi sebelum saldo awal dicatat.</p>
       <div class="banner-act"><select id="migAkun" aria-label="Pilih rekening">${D.aktifAkun.map((a) => opt(a.id, a.nama)).join("")}</select><button class="btn primary" data-act="migrate">Hubungkan</button></div></section>`;
     }
 
     h += '<div class="cols"><div class="col">';
-    // Rekening
-    if (D.aktifAkun.length) {
-      h += `<section class="card"><div class="card-h"><h2>Rekening</h2><button class="btn ghost" data-act="nav" data-view="rekening">Lihat semua</button></div><div class="acc-strip">`;
-      h += D.aktifAkun.map((a) => `<button class="acc-mini" data-act="akun-tx" data-id="${esc(a.id)}">${badge(a)}<span class="acc-n">${esc(a.nama)}</span><b class="num ${D.bal[a.id] < 0 ? "neg" : ""}">${fmtSigned(D.bal[a.id])}</b></button>`).join("");
-      h += `</div></section>`;
-    }
-    // Grafik
-    h += `<section class="card"><div class="card-h"><h2>Pengeluaran harian</h2><span class="label">${chartNote()}</span></div>${chart()}</section>`;
+    // Ke mana uangmu pergi + wawasan
+    const ins = insights();
+    h += `<section class="card"><div class="card-h"><h2>Ke mana uangmu pergi</h2><span class="label">${monthName(S.month)}</span></div>${donut()}${ins ? `<div class="ins-sep"></div>${ins}` : ""}</section>`;
     // Transaksi terakhir
     const recent = S.tx.filter((t) => t.bulan === S.month).sort((a, b) => (a.tanggal < b.tanggal ? 1 : a.tanggal > b.tanggal ? -1 : (b.dibuat || 0) - (a.dibuat || 0))).slice(0, 6);
-    h += `<section class="card"><div class="card-h"><h2>Transaksi terakhir</h2><button class="btn ghost" data-act="nav" data-view="transaksi">Lihat semua</button></div>`;
+    h += `<section class="card"><div class="card-h"><h2>Transaksi terakhir</h2><button class="btn ghost small" data-act="nav" data-view="transaksi">Lihat semua</button></div>`;
     h += recent.length ? `<div class="list">${txGroups(recent)}</div>` : emptyBox(`Belum ada transaksi di ${monthName(S.month)}.`, "Tekan tombol + untuk mencatat pemasukan, pengeluaran, transfer, atau setoran tabungan.");
-    h += "</section></div><div class=\"col\">";
+    h += "</section>";
+    // Grafik harian
+    h += `<section class="card"><div class="card-h"><h2>Pengeluaran harian</h2><span class="label">${chartNote()}</span></div>${chart()}</section>`;
+    h += "</div><div class=\"col\">";
     // Anggaran
     h += budgetCard();
     // Rencana & tabungan
-    h += `<section class="card"><div class="card-h"><h2>Rencana & tabungan</h2><button class="btn ghost" data-act="nav" data-view="tabungan">Buka</button></div>`;
-    if (!S.ren.length && !D.aktifTab.length) h += emptyBox("Belum ada rencana.", "Buat rencana jangka panjang, mis. dana darurat atau DP rumah, dan lihat berapa yang perlu disisihkan tiap bulan.", '<button class="btn" data-act="ren-new">Buat rencana</button>');
-    for (const r of S.ren.slice().sort((a, b) => (a.tenggat || "").localeCompare(b.tenggat || "")).slice(0, 3)) {
-      const P = planInfo(r);
-      h += `<div class="mini-goal"><div class="b-top"><span class="n">${esc(r.nama)}</span><span class="v num">${fmtS(P.saldo)} / ${fmtS(P.target)}</span></div>${bar(P.pct, P.cls === "bad" ? "over" : P.cls === "warn" ? "warn" : "")}<span class="b-sub ${P.cls}">${esc(P.status)}</span></div>`;
-    }
+    h += `<section class="card"><div class="card-h"><h2>Rencana & tabungan</h2><button class="btn ghost small" data-act="nav" data-view="tabungan">Buka</button></div>`;
+    const goals = S.ren.slice().sort((a, b) => (a.tenggat || "").localeCompare(b.tenggat || "")).slice(0, 3).map((r) => { const Pi = planInfo(r); return { n: r.nama, saldo: Pi.saldo, target: Pi.target, pct: Pi.pct, sub: Pi.status, cls: Pi.cls }; });
+    for (const p of D.aktifTab) if (!D.linkedPlan[p.id] && +p.target && goals.length < 4) goals.push({ n: p.nama, saldo: D.pot[p.id], target: +p.target, pct: D.pot[p.id] / p.target, sub: D.pot[p.id] >= p.target ? "Target tercapai" : `Kurang ${fmtS(p.target - D.pot[p.id])}`, cls: D.pot[p.id] >= p.target ? "good" : "" });
+    if (!goals.length) h += emptyBox("Belum ada rencana.", "Buat rencana jangka panjang, mis. dana darurat atau DP rumah, dan lihat berapa yang perlu disisihkan tiap bulan.", '<button class="btn" data-act="ren-new">Buat rencana</button>');
+    else h += `<div class="goal-rings">${goals.map((g) => `<button class="gr" data-act="nav" data-view="tabungan">${ring(g.pct, g.cls)}<span class="gr-t"><b>${esc(g.n)}</b><span class="num muted">${fmtS(g.saldo)} / ${fmtS(g.target)}</span><span class="b-sub ${g.cls}">${esc(g.sub)}</span></span></button>`).join("")}</div>`;
     h += "</section>";
     // Bisnis
     if (D.aktifBiz.length) {
-      h += `<section class="card"><div class="card-h"><h2>Laba bisnis</h2><button class="btn ghost" data-act="nav" data-view="bisnis">Buka</button></div>`;
+      h += `<section class="card"><div class="card-h"><h2>Laba bisnis</h2><button class="btn ghost small" data-act="nav" data-view="bisnis">Buka</button></div>`;
       for (const b of D.aktifBiz) {
         const x = (D.bizMonths[b.id] || {})[S.month] || { masuk: 0, keluar: 0 }, laba = x.masuk - x.keluar;
-        h += `<div class="kv"><span>${esc(b.nama)}</span><b class="num ${laba < 0 ? "neg" : "pos"}">${fmtSigned(laba)}</b></div>`;
+        h += `<div class="kv">${cico("toko", 8, "sm")}<span class="kv-n">${esc(b.nama)}</span><b class="num ${laba < 0 ? "neg" : "pos"}">${fmtSigned(laba)}</b></div>`;
       }
       h += "</section>";
     }
@@ -530,7 +669,8 @@ export function startApp({ data, scanner, env }) {
     for (const r of rows) {
       const p = r.b ? r.s / r.b : 1, st = !r.b ? "over" : p > 1 ? "over" : p >= 0.85 ? "warn" : "";
       const sub = !r.b ? "Tanpa anggaran" : p > 1 ? `Lewat ${fmt(r.s - r.b)}` : `Sisa ${fmt(r.b - r.s)}`;
-      h += `<div class="b-row"><div class="b-top"><span class="n">${r.n}</span><span class="v num">${fmtS(r.s)} / ${r.b ? fmtS(r.b) : "—"}</span></div>${bar(p, st)}<span class="b-sub ${st}">${sub}</span></div>`;
+      const [bic, bcc] = catStyle(r.k);
+      h += `<div class="b-row with-ic">${cico(bic, bcc, "sm")}<div class="b-body"><div class="b-top"><span class="n">${esc(r.n)}</span><span class="v num">${fmtS(r.s)} / ${r.b ? fmtS(r.b) : "—"}</span></div>${bar(p, st)}<span class="b-sub ${st}">${sub}</span></div></div>`;
     }
     return h + "</section>";
   }
@@ -574,7 +714,7 @@ export function startApp({ data, scanner, env }) {
 
   /* ================= Rekening ================= */
   function vRekening() {
-    let h = `<section class="hero slim"><div class="hero-total"><span class="label">Total di semua rekening</span><span class="hero-num num${D.totalAkun < 0 ? " neg" : ""}">${fmtSigned(D.totalAkun)}</span></div>
+    let h = `<section class="hero slim"><div class="hero-total"><span class="label">Total di semua rekening</span><span class="hero-num num${D.totalAkun < 0 ? " neg" : ""}">${fmtSigned(D.totalAkun)}</span><small>${D.aktifAkun.length} rekening aktif</small></div>
       <div class="hero-btns"><button class="btn primary" data-act="akun-new">+ Tambah rekening</button><button class="btn" data-act="add-tx" data-tipe="transfer" ${D.aktifAkun.length < 2 ? "disabled" : ""}>Transfer antar rekening</button></div></section>`;
     if (!D.aktifAkun.length) {
       return h + `<section class="card">${emptyBox("Belum ada rekening.", "Tambahkan rekening bank, e-wallet, atau uang tunai beserta saldonya saat ini.", '<button class="btn primary" data-act="akun-new">Tambah rekening</button>')}</section>`;
@@ -582,15 +722,11 @@ export function startApp({ data, scanner, env }) {
     for (const [j, jn] of JENIS) {
       const list = D.aktifAkun.filter((a) => (a.jenis || "lain") === j);
       if (!list.length) continue;
-      const sub = list.reduce((s, a) => s + D.bal[a.id], 0);
+      const sub = list.reduce((s2, a) => s2 + D.bal[a.id], 0);
       h += `<section class="group"><div class="group-h"><h2>${jn}</h2><span class="num muted">${fmtSigned(sub)}</span></div><div class="acc-grid">`;
       for (const a of list) {
-        const mm = D.akunMonth[a.id] || { masuk: 0, keluar: 0 };
-        h += `<article class="card acc">
-          <div class="acc-top">${badge(a)}<div class="acc-name"><b>${esc(a.nama)}</b><span class="muted small">${JENIS_NAME[a.jenis] || "Lainnya"}</span></div><button class="btn ghost small" data-act="akun-edit" data-id="${esc(a.id)}">Ubah</button></div>
-          <div class="acc-bal num ${D.bal[a.id] < 0 ? "neg" : ""}">${fmtSigned(D.bal[a.id])}</div>
-          <div class="acc-flow"><span>Bulan ini masuk <b class="num pos">${fmtS(mm.masuk)}</b></span><span>keluar <b class="num neg">${fmtS(mm.keluar)}</b></span></div>
-          <div class="acc-act"><button class="btn small" data-act="add-tx" data-tipe="keluar" data-akun="${esc(a.id)}">Catat</button><button class="btn small" data-act="add-tx" data-tipe="transfer" data-akun="${esc(a.id)}" ${D.aktifAkun.length < 2 ? "disabled" : ""}>Transfer</button><button class="btn small" data-act="akun-tx" data-id="${esc(a.id)}">Riwayat</button>${scanner ? `<button class="btn small" data-act="scan" data-akun="${esc(a.id)}">Impor mutasi</button>` : ""}</div>
+        h += `<article class="acc2">${bankCard(a, true)}
+          <div class="acc-act"><button class="btn small" data-act="add-tx" data-tipe="keluar" data-akun="${esc(a.id)}">Catat</button><button class="btn small" data-act="add-tx" data-tipe="transfer" data-akun="${esc(a.id)}" ${D.aktifAkun.length < 2 ? "disabled" : ""}>Transfer</button>${scanner ? `<button class="btn small" data-act="scan" data-akun="${esc(a.id)}">Impor mutasi</button>` : ""}<button class="btn ghost small" data-act="akun-edit" data-id="${esc(a.id)}">Ubah</button></div>
         </article>`;
       }
       h += "</div></section>";
@@ -619,8 +755,7 @@ export function startApp({ data, scanner, env }) {
         const leftTxt = P.left > 0 ? (P.left >= 24 ? `${Math.floor(P.left / 12)} tahun ${P.left % 12 ? (P.left % 12) + " bulan " : ""}lagi` : `${P.left} bulan lagi`) : "tenggat sudah lewat";
         h += `<article class="card goal">
           <div class="goal-h"><div><b class="goal-n">${esc(r.nama)}</b><span class="muted small">Target ${r.tenggat ? monthShort(r.tenggat) : "—"} · ${leftTxt}</span></div><button class="btn ghost small" data-act="ren-edit" data-id="${esc(r.id)}">Ubah</button></div>
-          <div class="goal-nums"><span class="num big2">${fmt(P.saldo)}</span><span class="muted num">dari ${fmt(P.target)}</span></div>
-          ${bar(P.pct, P.cls === "bad" ? "over" : P.cls === "warn" ? "warn" : "")}
+          <div class="goal-main">${ring(P.pct, P.cls, 76)}<div class="goal-nums"><span class="num big2">${fmt(P.saldo)}</span><span class="muted num">dari ${fmt(P.target)}</span></div></div>
           <div class="goal-grid2">
             <div><span class="label">Perlu per bulan</span><b class="num">${P.target && P.saldo >= P.target ? "—" : fmt(P.need)}</b></div>
             <div><span class="label">Bulan ini</span><b class="num sav">${fmtSigned(P.thisMonth)}</b></div>
@@ -642,8 +777,7 @@ export function startApp({ data, scanner, env }) {
         const bal = D.pot[p.id], tg = +p.target || 0, plan = D.linkedPlan[p.id];
         h += `<article class="card goal">
           <div class="goal-h"><div><b class="goal-n">${esc(p.nama)}</b><span class="muted small">${plan ? `Untuk rencana ${esc(plan.nama)}` : p.lokasi ? `Disimpan di ${esc(p.lokasi)}` : "Pos tabungan"}</span></div><button class="btn ghost small" data-act="tab-edit" data-id="${esc(p.id)}">Ubah</button></div>
-          <div class="goal-nums"><span class="num big2 sav">${fmtSigned(bal)}</span>${tg ? `<span class="muted num">dari ${fmt(tg)}</span>` : ""}</div>
-          ${tg ? bar(bal / tg) + `<span class="b-sub">${bal >= tg ? "Target tercapai" : `Kurang ${fmt(tg - bal)} · ${Math.round((bal / tg) * 100)}%`}</span>` : ""}
+          <div class="goal-main">${tg ? ring(bal / tg, bal >= tg ? "good" : "", 76) : cico("tabung", 7, "lg")}<div class="goal-nums"><span class="num big2 sav">${fmtSigned(bal)}</span>${tg ? `<span class="muted num">dari ${fmt(tg)}</span><span class="b-sub">${bal >= tg ? "Target tercapai" : `Kurang ${fmt(tg - bal)}`}</span>` : '<span class="muted small">Tanpa target</span>'}</div></div>
           <div class="acc-act"><button class="btn small primary" data-act="add-tx" data-tipe="tabungan" data-arah="setor" data-tab="${esc(p.id)}">Setor</button><button class="btn small" data-act="add-tx" data-tipe="tabungan" data-arah="tarik" data-tab="${esc(p.id)}" ${bal <= 0 ? "disabled" : ""}>Tarik</button></div>
         </article>`;
       }
@@ -887,13 +1021,14 @@ export function startApp({ data, scanner, env }) {
   /* ---------- formulir rekening ---------- */
   function openAkun(id, preset) {
     const a = id ? D.akunMap[id] : null;
-    const F = { jenis: a ? a.jenis || "lain" : preset ? (Object.keys(PRESETS).find((k) => PRESETS[k].includes(preset)) || "bank") : "bank", nama: a ? a.nama : preset || "" };
+    const F = { jenis: a ? a.jenis || "lain" : preset ? (Object.keys(PRESETS).find((k) => PRESETS[k].includes(preset)) || "bank") : "bank", nama: a ? a.nama : preset || "", warna: a && a.warna ? a.warna : "" };
     const cur = a ? D.bal[a.id] : 0;
     function draw() {
       const used = S.tx.some((t) => t.akun === id || t.keAkun === id);
       let h = `<div class="seg four" role="group" aria-label="Jenis rekening">${JENIS.map(([k, n]) => `<button type="button" data-j="${k}" aria-pressed="${F.jenis === k}">${n}</button>`).join("")}</div><form id="aF" novalidate>`;
       h += `<div class="preset-row">${PRESETS[F.jenis].map((n) => `<button type="button" class="chip" data-p="${esc(n)}">${esc(n)}</button>`).join("")}</div>`;
       h += field("aNama", "Nama", `<input id="aNama" maxlength="40" value="${esc(F.nama)}" placeholder="mis. BCA Tahapan" autofocus>`);
+      h += `<div class="field"><span class="flabel">Warna kartu</span><div class="swatches" role="radiogroup" aria-label="Warna kartu">${CARD_THEMES.map(([k, n]) => `<button type="button" class="sw t-${k}" role="radio" data-w="${k}" aria-checked="${(F.warna || themeOf({ nama: F.nama, jenis: F.jenis })) === k}" aria-label="${n}"></button>`).join("")}</div></div>`;
       h += field("aSaldo", "Saldo sekarang", moneyInput("aSaldo", Math.max(0, cur)), a ? "Ubah bila berbeda dengan saldo asli; aplikasi menyesuaikannya tanpa mengubah riwayat." : "Isi saldo yang ada di rekening ini sekarang. Transaksi baru akan menambah atau menguranginya.");
       h += `${errBox}<div class="form-actions"><button class="btn primary" type="submit">${a ? "Simpan" : "Tambah rekening"}</button>`;
       if (a) h += a.arsip ? '<button class="btn" type="button" id="aArch">Aktifkan lagi</button>' : `<button class="btn" type="button" id="aArch">Arsipkan</button>`;
@@ -903,7 +1038,11 @@ export function startApp({ data, scanner, env }) {
       openSheet(a ? "Ubah rekening" : "Tambah rekening", h + "</form>", (root) => {
         bindMoney(root);
         root.querySelectorAll("[data-j]").forEach((b) => (b.onclick = () => { F.nama = $("aNama").value; F.jenis = b.dataset.j; draw(); }));
-        root.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { $("aNama").value = b.dataset.p; }));
+        root.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { $("aNama").value = b.dataset.p; F.nama = b.dataset.p; if (!F.warna) draw(); }));
+        root.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => {
+          F.warna = b.dataset.w;
+          root.querySelectorAll("[data-w]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+        }));
         const ar = $("aArch"); if (ar) ar.onclick = () => { write(data.patch("akun", a.id, { arsip: !a.arsip })); closeSheet(); toast(a.arsip ? "Rekening diaktifkan" : "Rekening diarsipkan"); };
         const dl = $("aDel"); if (dl) dl.onclick = () => {
           if (dl.dataset.sure) { write(data.remove("akun", a.id)); closeSheet(); toast("Rekening dihapus"); return; }
@@ -914,12 +1053,12 @@ export function startApp({ data, scanner, env }) {
           const nama = $("aNama").value.trim(), saldo = parseMoney($("aSaldo").value);
           if (!nama) return sheetErr("Beri nama rekeningnya.");
           if (a) {
-            const upd = { nama, jenis: F.jenis };
+            const upd = { nama, jenis: F.jenis, warna: F.warna || themeOf({ nama, jenis: F.jenis }) };
             if (saldo !== Math.max(0, cur)) upd.saldoAwal = (+a.saldoAwal || 0) + (saldo - cur);
             write(data.patch("akun", a.id, upd)); toast("Rekening disimpan");
           } else {
             const now = Date.now();
-            write(data.save("akun", data.newId("akun"), { nama, jenis: F.jenis, saldoAwal: saldo, saldoTgl: todayStr(), dibuat: now, urutan: now, arsip: false }));
+            write(data.save("akun", data.newId("akun"), { nama, jenis: F.jenis, warna: F.warna || themeOf({ nama, jenis: F.jenis }), saldoAwal: saldo, saldoTgl: todayStr(), dibuat: now, urutan: now, arsip: false }));
             toast(`${nama} ditambahkan`);
           }
           closeSheet();
